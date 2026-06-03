@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 public static class OpenApiOptionsExtensions
 {
@@ -14,18 +14,12 @@ public static class OpenApiOptionsExtensions
             Scheme = "Bearer"
         };
 
-        var reference = new OpenApiSecurityScheme()
-        {
-            Reference = new OpenApiReference
-            {
-                Type = ReferenceType.SecurityScheme,
-                Id = IdentityConstants.BearerScheme
-            }
-        };
+        var reference = new OpenApiSecuritySchemeReference(IdentityConstants.BearerScheme, null, null);
 
         options.AddDocumentTransformer((document, context, cancellationToken) =>
         {
             document.Components ??= new OpenApiComponents();
+            document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
             document.Components.SecuritySchemes.Add(IdentityConstants.BearerScheme, scheme);
             return Task.CompletedTask;
         });
